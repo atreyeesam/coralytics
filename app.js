@@ -7,9 +7,9 @@
 
 // A reef "holds" if heat bleaches it in no more than this many of the last 10 years.
 const MAX_BLEACHING_YEARS = 2;
-// Extra warming applied by the "about 2040" switch, in °C.
+// Extra warming applied by the "about 2040" switch, in\u00a0°C.
 const WARMING_2040 = 0.5;
-// Heat tolerance options for restored coral, in °C (the bars in the side panel).
+// Heat tolerance options for restored coral, in\u00a0°C (the bars in the side panel).
 const GAINS = [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5];
 
 const COLORS = { holds: "#1e8e4a", savable: "#c27a00", beyond: "#d93636" };
@@ -35,7 +35,7 @@ const EXAMPLES = [
 
 const state = {
   data: null,     // decoded data/reefs.json
-  warm: false,    // +0.5 °C switch
+  warm: false,    // +0.5\u00a0°C switch
   gain: 0.5,      // heat tolerance of restored coral
   query: "",      // search text
   sort: "odds",   // "odds" or "people"
@@ -57,7 +57,7 @@ async function loadData() {
   return d;
 }
 
-/** Bleaching years in the last 10 if the water were `shift` °C warmer than recorded. */
+/** Bleaching years in the last 10 if the water were `shift`\u00a0°C warmer than recorded. */
 function bleachingYears(d, i, shift) {
   const step = Math.round((shift - d.shifts[0]) / 0.25);
   const k = Math.max(0, Math.min(d.shifts.length - 1, step));
@@ -95,7 +95,7 @@ const pct = (x) => `${Math.round(x * 100)}%`;
 const compact = (x) => (x >= 1e6 ? `${(x / 1e6).toFixed(1)}M` : x >= 1e3 ? `${Math.round(x / 1e3)}k` : String(x));
 const longNumber = (x) => (x >= 1e6 ? `${(x / 1e6).toFixed(1)} million` : x.toLocaleString("en-GB"));
 const money = (x) => (x >= 1e9 ? `$${(x / 1e9).toFixed(1)} billion` : x >= 1e6 ? `$${(x / 1e6).toFixed(x >= 1e7 ? 0 : 1)} million` : x > 0 ? `$${Math.round(x / 1e3).toLocaleString("en-GB")},000` : "None recorded");
-const degrees = (x) => `+${x} °C`;
+const degrees = (x) => `+${x}\u00a0°C`;
 const coords = (lat, lon) => `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? "E" : "W"}`;
 
 function reefName(d, i) {
@@ -187,25 +187,27 @@ function topSix(order, matches) {
 
 let map = null;
 let mapReady = false;
-const FALLBACK_STYLE = {
+// The whole basemap ships with the app (Natural Earth land, public domain),
+// so the map never depends on an outside tile server.
+const MAP_STYLE = {
   version: 8,
-  sources: {},
-  layers: [{ id: "ocean", type: "background", paint: { "background-color": "#c9dceb" } }],
+  sources: { land: { type: "geojson", data: "data/land.geojson" } },
+  layers: [
+    { id: "ocean", type: "background", paint: { "background-color": "#d6e6f2" } },
+    { id: "land", type: "fill", source: "land", paint: { "fill-color": "#f4f1ea" } },
+    { id: "coast", type: "line", source: "land", paint: { "line-color": "#b9c7d3", "line-width": 0.6 } },
+  ],
 };
 
 function initMap() {
   map = new maplibregl.Map({
     container: "map",
-    style: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
+    style: MAP_STYLE,
     center: [150, -5],
     zoom: window.innerWidth < 900 ? 1.1 : 2.1,
     minZoom: 0.6,
     dragRotate: false,
-    attributionControl: { compact: true },
-  });
-  // If the basemap cannot be reached, fall back to a plain ocean so the reefs still show.
-  map.once("error", (e) => {
-    if (!mapReady && String(e.error?.message || "").includes("style")) map.setStyle(FALLBACK_STYLE);
+    attributionControl: { compact: true, customAttribution: "Land: Natural Earth" },
   });
   map.on("style.load", () => {
     try { map.setProjection({ type: "globe" }); } catch (e) { /* older browsers: flat map */ }
@@ -325,14 +327,14 @@ function renderOverview() {
         <li><span class="big num">${pct(totals[v])}</span>
         <span class="lab"><span class="dot" style="background:${COLORS[v]}"></span>${LABELS[v].short}</span></li>`).join("")}
     </ul>
-    <p class="fine">${totals.n.toLocaleString("en-GB")} reefs${q ? ` matching "${escapeHtml(q)}"` : " worldwide"}${state.warm ? ", with 0.5 °C more warming" : ""}.</p>`;
+    <p class="fine">${totals.n.toLocaleString("en-GB")} reefs${q ? ` matching "${escapeHtml(q)}"` : " worldwide"}${state.warm ? ", with 0.5\u00a0°C more warming" : ""}.</p>`;
 
   const at = (g) => pct(curve[GAINS.indexOf(g)]);
   panel.querySelector("[data-tol-lede]").innerHTML =
-    `With today's coral, <b>${at(0)}</b> of these reefs survive the heat. With coral bred to cope with water ${state.gain} °C warmer, <b>${at(state.gain)}</b> do.`;
+    `With today's coral, <b>${at(0)}</b> of these reefs survive the heat. With coral bred to cope with water ${state.gain}\u00a0°C warmer, <b>${at(state.gain)}</b> do.`;
   panel.querySelector("[data-tol-bars]").innerHTML = GAINS.map((g, k) => `
     <button class="tol" type="button" data-gain="${g}" aria-pressed="${g === state.gain}" ${g === 0 ? "disabled" : ""}
-      aria-label="${g === 0 ? "Today's coral" : `Coral that copes with water ${g} °C warmer`}: ${pct(curve[k])} of reefs survive">
+      aria-label="${g === 0 ? "Today's coral" : `Coral that copes with water ${g}\u00a0°C warmer`}: ${pct(curve[k])} of reefs survive">
       <span class="num">${pct(curve[k])}</span>
       <span class="tol-bar"><span style="height:${curve[k] * 100}%"></span></span>
       <span class="num">${g === 0 ? "Today" : degrees(g)}</span>
@@ -400,9 +402,9 @@ function renderDetail(i) {
   const text = v === "holds"
     ? "Bleaching-level heat hit it 2 or fewer years in 10. Corals here have time to recover."
     : v === "savable"
-      ? `It bleaches too often for today's coral, but coral bred ${needed ?? state.gain} °C tougher would hold.`
+      ? `It bleaches too often for today's coral, but coral bred ${needed ?? state.gain}\u00a0°C tougher would hold.`
       : needed !== null
-        ? `It needs coral bred ${needed} °C tougher, more than the +${state.gain} °C breeding target. Money planted here is likely lost.`
+        ? `It needs coral bred ${needed}\u00a0°C tougher, more than the +${state.gain}\u00a0°C breeding target. Money planted here is likely lost.`
         : "No coral we model would hold here. Money planted here is likely lost.";
   const p = d.pressure.pressure[i];
   const projects = d.projects.filter((x) => x[2] === i).map((x) => x[3]);
@@ -417,8 +419,8 @@ function renderDetail(i) {
     <div class="verdict ${v}"><b>${LABELS[v].title}</b><p>${text}</p></div>
     <dl class="stats">
       <div><dt>Bleaching years, last 10</dt><dd class="num">${bleachingYears(d, i, w)}/10</dd></div>
-      <div><dt>With 0.5 °C more warming</dt><dd class="num">${bleachingYears(d, i, w + WARMING_2040)}/10</dd></div>
-      <div><dt>Coral heat tolerance needed</dt><dd class="num">${needed === null ? "Beyond +2 °C" : needed === 0 ? "None" : degrees(needed)}</dd></div>
+      <div><dt>With 0.5\u00a0°C more warming</dt><dd class="num">${bleachingYears(d, i, w + WARMING_2040)}/10</dd></div>
+      <div><dt>Coral heat tolerance needed</dt><dd class="num">${needed === null ? "Beyond +2\u00a0°C" : needed === 0 ? "None" : degrees(needed)}</dd></div>
       <div><dt>Local pressure</dt><dd>${p < 0 ? "No data" : `${tier(p)}`}</dd></div>
       <div><dt>Biggest local pressure</dt><dd style="font-size:16px">${p < 0 ? "No data" : mainPressure(d, i)}</dd></div>
       <div><dt>People within 50 km</dt><dd class="num">${longNumber(d.people_50km[i])}</dd></div>

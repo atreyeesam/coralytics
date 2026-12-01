@@ -47,7 +47,8 @@ style.css                design
 app.js                   all app logic: scoring rules, map, panel, CSV export
 data/reefs.json          model outputs for every reef (made by the script below)
 scripts/prepare_data.py  turns raw model exports into data/reefs.json
-vendor/                  MapLibre GL JS (BSD-3-Clause, licence included)
+vendor/                  MapLibre GL JS (BSD-3-Clause) and the Hanken Grotesk font (OFL), licences included
+data/land.geojson        world land outlines for the map (Natural Earth)
 favicon.svg              logo
 ```
 
@@ -61,7 +62,7 @@ favicon.svg              logo
 - local pressure percentiles, larvae supply, people living within 50 km, and the reef tourism value and flood protection within 25 km;
 - known restoration projects.
 
-Sources: NOAA Coral Reef Watch CoralTemp, the Global Coral Bleaching Database, MERMAID (WCS), and the open datasets that cover population, reef tourism, flood protection and local pressures. The basemap is © OpenStreetMap contributors © CARTO.
+Sources: NOAA Coral Reef Watch CoralTemp, the Global Coral Bleaching Database, MERMAID (WCS), and the open datasets that cover population, reef tourism, flood protection and local pressures. The world map is Natural Earth (public domain) and ships with the app, so the site needs no outside services. The font is Hanken Grotesk (SIL Open Font License, included).
 
 ## Limits
 
